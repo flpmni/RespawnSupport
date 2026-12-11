@@ -1,0 +1,23 @@
+# Documentación local
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Entornos virtuales y secretos
+.venv/
+venv/
+.env
+
+# Pruebas
+.pytest_cache/
+.coverage
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.idea/
