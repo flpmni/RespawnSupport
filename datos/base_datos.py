@@ -1,6 +1,4 @@
 
-
-from ast import Try
 import sqlite3
 from contextlib import contextmanager
 
