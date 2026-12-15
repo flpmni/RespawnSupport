@@ -24,17 +24,17 @@ class CategoriaRepo:
                 "FROM categorias ORDER BY id"
             )
             filas = cursor.fetchall()
+
         return [self._a_categoria(fila) for fila in filas]
 
     def modificar(self, categoria):
         with self._bd.transaccion() as cursor:
             cursor.execute(
-                "UPDATE categorias SET nombre = ?, descripcion = ?, activa = ? "
+                "UPDATE categorias SET nombre = ?, descripcion = ? "
                 "WHERE id = ?",
                 (
                     categoria.nombre, 
-                    categoria.descripcion, 
-                    int(categoria.activa), 
+                    categoria.descripcion,
                     categoria.id
                 ),
             )
