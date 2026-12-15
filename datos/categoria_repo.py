@@ -9,7 +9,11 @@ class CategoriaRepo:
             cursor.execute(
                 "INSERT INTO categorias (nombre, descripcion, activa) "
                 "VALUES (?, ?, ?)",
-                (categoria.nombre, categoria.descripcion,int(categoria.activa)),
+                (
+                    categoria.nombre, 
+                    categoria.descripcion,
+                    int(categoria.activa)
+                ),
             )
             return cursor.lastrowid
 
@@ -27,12 +31,20 @@ class CategoriaRepo:
             cursor.execute(
                 "UPDATE categorias SET nombre = ?, descripcion = ?, activa = ? "
                 "WHERE id = ?",
-                (categoria.nombre, categoria.descripcion, int(categoria.activa), categoria.id),
+                (
+                    categoria.nombre, 
+                    categoria.descripcion, 
+                    int(categoria.activa), 
+                    categoria.id
+                ),
             )
 
     def desactivar(self, id):
         with self._bd.transaccion() as cursor:
-            cursor.execute("UPDATE categorias SET activa = 0 WHERE id = ?", (id,))
+            cursor.execute(
+                "UPDATE categorias SET activa = 0 WHERE id = ?", 
+                (id,),
+            )
 
     @staticmethod
     def _a_categoria(fila):
