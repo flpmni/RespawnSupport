@@ -37,8 +37,8 @@ class CategoriaRepo:
     @staticmethod
     def _a_categoria(fila):
         return Categoria(
-            id=fila[0],
-            nombre=fila[1],
-            descripcion=fila[2],
-            activa=bool(fila[3]),
+            fila["id"],
+            fila["nombre"],
+            fila["descripcion"],
+            bool(fila["activa"]),
         )
