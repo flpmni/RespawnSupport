@@ -4,7 +4,6 @@ from contextlib import contextmanager
 
 
 class BaseDatos:
-    #Administra la conexión SQLite y es la única clase que controla las transacciones.
     def __init__(self, ruta):
         self._ruta = ruta
         self._conexion = None
@@ -12,7 +11,6 @@ class BaseDatos:
         self._rollback_only = False
 
     def conectar(self):
-        #Abre la conexión única y la devuelve.
         if self._conexion is None:
             conexion = sqlite3.connect(self._ruta, isolation_level=None)
             conexion.execute("PRAGMA foreign_keys = ON")
@@ -22,7 +20,6 @@ class BaseDatos:
 
     @contextmanager
     def transaccion(self):
-        #Gestor de contexto reentrante que entrega un cursor.
         conexion = self.conectar()
         cursor = conexion.cursor()
         es_externo = self._nivel == 0
@@ -38,7 +35,6 @@ class BaseDatos:
             try:
                 yield cursor
             except BaseException:
-                # Una excepción que sale de cualquier bloque, invalid0 toda la transacción.
                 self._rollback_only = True
                 if es_externo:
                     self._revertir()
@@ -53,7 +49,6 @@ class BaseDatos:
                 self._rollback_only = False
 
     def cerrar(self):
-        #Cierra la conexión una sola vez. Si no hay conexión, no hace nada.
         if self._conexion is not None:
             self._conexion.close()
             self._conexion = None
@@ -61,7 +56,6 @@ class BaseDatos:
             self._rollback_only = False
 
     def _terminar_bloque_externo(self):
-        #Decide entre COMMIT y ROLLBACK cuando el bloque externo terminó sin excepción.
         if self._rollback_only:
             self._revertir()
             raise sqlite3.DatabaseError("Transacción revertida: falló una operación interna")

@@ -1,7 +1,6 @@
 
 ESTADOS = ("Pendiente", "En proceso", "Resuelta", "Cerrada")
  
-# Únicas transiciones permitidas. Cerrada es un estado final.
 _TRANSICIONES_PERMITIDAS = frozenset(
     {
         ("Pendiente", "En proceso"),
