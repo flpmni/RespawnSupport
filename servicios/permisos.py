@@ -1,4 +1,3 @@
-"""Permisos por perfil (contrato §2.4, D6, RN4)."""
 
 from dominio.usuario import PERFIL_ADMINISTRADOR, PERFIL_OPERADOR
 

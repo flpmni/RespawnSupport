@@ -5,7 +5,6 @@ PERFILES = (PERFIL_ADMINISTRADOR, PERFIL_OPERADOR)
 
 
 class Usuario:
-    #clase usuario 
 
     def __init__(self, id, nombre_usuario, hash_clave, perfil, activo):
         self._id = id

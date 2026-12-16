@@ -1,4 +1,3 @@
-#Excepciones personalizadas de Respawn Support.
 
  
 class ErrorValidacion(Exception):

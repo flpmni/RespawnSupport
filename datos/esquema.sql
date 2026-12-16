@@ -1,4 +1,3 @@
--- esquema de respawunsupport
 
 
 CREATE TABLE IF NOT EXISTS usuarios (

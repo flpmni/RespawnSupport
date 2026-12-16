@@ -2,9 +2,6 @@ import bcrypt
 
 from utils.excepciones import ErrorValidacion
 
-# bcrypt solo procesa los primeros 72 bytes de una clave. Las versiones nuevas de la
-# librería lanzan ValueError si se supera; se controla aquí para que el comportamiento
-# sea el mismo en cualquier versión y el usuario reciba un mensaje claro.
 _MAX_BYTES_CLAVE = 72
 
 _MENSAJE_CREDENCIALES = "Usuario o clave incorrectos"
