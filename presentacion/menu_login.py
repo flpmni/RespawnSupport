@@ -29,7 +29,7 @@ class MenuLogin:
     def _pedir_credenciales(self):
 
         nombre = input("Nombre de usuario: ").strip()
-        clave = getpass.getpass("Clave: ")  # no se muestra en pantalla
+        clave = getpass.getpass("Clave: ")
         try:
             usuario = self._auth.iniciar_sesion(nombre, clave)
         except (ErrorValidacion, ErrorPermiso, ErrorNoEncontrado) as error:
