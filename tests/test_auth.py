@@ -608,20 +608,20 @@ class TestMenuUsuarios(BaseMenus):
         return str(PERFILES.index(perfil) + 1)
 
     def test_volver_cierra_el_menu(self):
-        salida = self.mostrar(["5"])
+        salida = self.mostrar(["0"])
         for opcion in ("1. Registrar usuario", "2. Listar usuarios", "3. Modificar usuario",
-                       "4. Desactivar usuario", "5. Volver"):
+                       "4. Desactivar usuario", "0. Volver"):
             self.assertIn(opcion, salida)
 
     def test_opcion_invalida_no_cierra_el_menu(self):
-        salida = self.mostrar(["9", "x", "", "5"])
+        salida = self.mostrar(["9", "x", "", "0"])
         self.assertEqual(salida.count("Opción no válida"), 3)
 
     # --- registrar ---
 
     def test_registrar_usuario(self):
         salida = self.mostrar(
-            ["1", "ana", self.indice_perfil("Operador"), "5"], ["clave-ana", "clave-ana"]
+            ["1", "ana", self.indice_perfil("Operador"), "0"], ["clave-ana", "clave-ana"]
         )
         ana = self.repo.buscar_por_nombre("ana")
         self.assertIsNotNone(ana)
@@ -632,38 +632,38 @@ class TestMenuUsuarios(BaseMenus):
 
     def test_registrar_pide_las_claves_con_getpass_y_no_las_muestra(self):
         salida = self.mostrar(
-            ["1", "ana", self.indice_perfil("Operador"), "5"], ["clave-ana", "clave-ana"]
+            ["1", "ana", self.indice_perfil("Operador"), "0"], ["clave-ana", "clave-ana"]
         )
         self.assertEqual(self.mock_getpass.call_count, 2)
         self.assertNotIn("clave-ana", salida)
 
     def test_registrar_con_claves_que_no_coinciden_no_crea_nada(self):
         antes = len(self.repo.listar())
-        salida = self.mostrar(["1", "ana", "5"], ["una", "otra"])
+        salida = self.mostrar(["1", "ana", "0"], ["una", "otra"])
         self.assertIn("no coinciden", salida)
         self.assertEqual(len(self.repo.listar()), antes)
 
     def test_registrar_nombre_duplicado_muestra_el_error_y_sigue(self):
         antes = len(self.repo.listar())
-        salida = self.mostrar(["1", "jefe", self.indice_perfil("Operador"), "5"], ["x", "x"])
+        salida = self.mostrar(["1", "jefe", self.indice_perfil("Operador"), "0"], ["x", "x"])
         self.assertIn("ya existe", salida)
         self.assertEqual(len(self.repo.listar()), antes)
 
     def test_registrar_con_nombre_vacio(self):
-        salida = self.mostrar(["1", "   ", self.indice_perfil("Operador"), "5"], ["x", "x"])
+        salida = self.mostrar(["1", "   ", self.indice_perfil("Operador"), "0"], ["x", "x"])
         self.assertIn("obligatorio", salida)
         self.assertIsNone(self.repo.buscar_por_nombre(""))
 
     def test_registrar_con_perfil_invalido(self):
         for entrada in ("9", "0", "-1", "abc", "", "²"):
             with self.subTest(entrada=entrada):
-                salida = self.mostrar(["1", "ana", entrada, "5"], ["x", "x"])
+                salida = self.mostrar(["1", "ana", entrada, "0"], ["x", "x"])
                 self.assertIn("Error:", salida)
                 self.assertIsNone(self.repo.buscar_por_nombre("ana"))
 
     def test_registrar_sin_permiso_muestra_el_error(self):
         salida = self.mostrar(
-            ["1", "ana", self.indice_perfil("Operador"), "5"], ["x", "x"], actor=self.oper
+            ["1", "ana", self.indice_perfil("Operador"), "0"], ["x", "x"], actor=self.oper
         )
         self.assertIn("No tiene permiso", salida)
         self.assertIsNone(self.repo.buscar_por_nombre("ana"))
@@ -672,7 +672,7 @@ class TestMenuUsuarios(BaseMenus):
 
     def test_listar_muestra_usuarios_y_estado_sin_el_hash(self):
         self.crear_usuario("baja", "x", "Operador", activo=False)
-        salida = self.mostrar(["2", "5"])
+        salida = self.mostrar(["2", "0"])
         for texto in ("jefe", "oper", "baja", "Administrador", "Operador", "Activo", "Inactivo"):
             self.assertIn(texto, salida)
         self.assertNotIn("$2b$", salida)
@@ -686,20 +686,20 @@ class TestMenuUsuarios(BaseMenus):
 
     def test_modificar_el_perfil(self):
         ana = self.crear_ana()
-        salida = self.mostrar(["3", str(ana.id), self.indice_perfil("Administrador"), "", "5"])
+        salida = self.mostrar(["3", str(ana.id), self.indice_perfil("Administrador"), "", "0"])
         self.assertEqual(self.repo.buscar_por_nombre("ana").perfil, "Administrador")
         self.assertIn("modificado correctamente", salida)
 
     def test_modificar_el_estado_a_inactivo_y_reactivar(self):
         ana = self.crear_ana()
-        self.mostrar(["3", str(ana.id), "", "2", "5"])
+        self.mostrar(["3", str(ana.id), "", "2", "0"])
         self.assertIs(self.repo.buscar_por_nombre("ana").activo, False)
-        self.mostrar(["3", str(ana.id), "", "1", "5"])
+        self.mostrar(["3", str(ana.id), "", "1", "0"])
         self.assertIs(self.repo.buscar_por_nombre("ana").activo, True)
 
     def test_modificar_sin_cambios_no_toca_nada(self):
         ana = self.crear_ana()
-        salida = self.mostrar(["3", str(ana.id), "", "", "5"])
+        salida = self.mostrar(["3", str(ana.id), "", "", "0"])
         self.assertIn("No se realizaron cambios", salida)
         self.assertEqual(self.repo.buscar_por_nombre("ana").hash_clave, ana.hash_clave)
 
@@ -708,27 +708,27 @@ class TestMenuUsuarios(BaseMenus):
                                ("-3", "entero positivo"), ("", "número válido"),
                                ("9999", "No existe un usuario")):
             with self.subTest(entrada=entrada):
-                salida = self.mostrar(["3", entrada, "5"])
+                salida = self.mostrar(["3", entrada, "0"])
                 self.assertIn(texto, salida)
 
     def test_modificar_con_perfil_o_estado_invalido(self):
         ana = self.crear_ana()
-        salida = self.mostrar(["3", str(ana.id), "7", "5"])
+        salida = self.mostrar(["3", str(ana.id), "7", "0"])
         self.assertIn("perfil seleccionado no es válido", salida)
-        salida = self.mostrar(["3", str(ana.id), "", "7", "5"])
+        salida = self.mostrar(["3", str(ana.id), "", "7", "0"])
         self.assertIn("estado seleccionado no es válido", salida)
         self.assertEqual(self.repo.buscar_por_nombre("ana").perfil, "Operador")
 
     def test_modificar_sin_permiso(self):
         ana = self.crear_ana()
         salida = self.mostrar(
-            ["3", str(ana.id), self.indice_perfil("Administrador"), "", "5"], actor=self.oper
+            ["3", str(ana.id), self.indice_perfil("Administrador"), "", "0"], actor=self.oper
         )
         self.assertIn("No tiene permiso", salida)
         self.assertEqual(self.repo.buscar_por_nombre("ana").perfil, "Operador")
 
     def test_un_administrador_no_puede_desactivarse_desde_modificar(self):
-        salida = self.mostrar(["3", str(self.jefe.id), "", "2", "5"])
+        salida = self.mostrar(["3", str(self.jefe.id), "", "2", "0"])
         self.assertIn("No puede desactivar su propio usuario", salida)
         self.assertIs(self.repo.buscar_por_nombre("jefe").activo, True)
 
@@ -736,7 +736,7 @@ class TestMenuUsuarios(BaseMenus):
 
     def test_desactivar_con_confirmacion(self):
         ana = self.crear_ana()
-        salida = self.mostrar(["4", str(ana.id), "s", "5"])
+        salida = self.mostrar(["4", str(ana.id), "s", "0"])
         self.assertIs(self.repo.buscar_por_nombre("ana").activo, False)
         self.assertIn("desactivado correctamente", salida)
 
@@ -744,7 +744,7 @@ class TestMenuUsuarios(BaseMenus):
         ana = self.crear_ana()
         for respuesta in ("n", "", "no", "x"):
             with self.subTest(respuesta=respuesta):
-                salida = self.mostrar(["4", str(ana.id), respuesta, "5"])
+                salida = self.mostrar(["4", str(ana.id), respuesta, "0"])
                 self.assertIn("Operación cancelada", salida)
                 self.assertIs(self.repo.buscar_por_nombre("ana").activo, True)
 
@@ -752,28 +752,28 @@ class TestMenuUsuarios(BaseMenus):
         for entrada, texto in (("abc", "número válido"), ("0", "entero positivo"),
                                ("9999", "No existe un usuario")):
             with self.subTest(entrada=entrada):
-                self.assertIn(texto, self.mostrar(["4", entrada, "5"]))
+                self.assertIn(texto, self.mostrar(["4", entrada, "0"]))
 
     def test_desactivar_un_usuario_ya_inactivo(self):
         ana = self.crear_ana()
         self.servicio.desactivar(ana.id, self.jefe)
-        salida = self.mostrar(["4", str(ana.id), "5"])
+        salida = self.mostrar(["4", str(ana.id), "0"])
         self.assertIn("ya está inactivo", salida)
 
     def test_desactivarse_a_si_mismo_esta_prohibido(self):
-        salida = self.mostrar(["4", str(self.jefe.id), "s", "5"])
+        salida = self.mostrar(["4", str(self.jefe.id), "s", "0"])
         self.assertIn("No puede desactivar su propio usuario", salida)
         self.assertIs(self.repo.buscar_por_nombre("jefe").activo, True)
 
     def test_desactivar_sin_permiso(self):
         ana = self.crear_ana()
-        salida = self.mostrar(["4", str(ana.id), "s", "5"], actor=self.oper)
+        salida = self.mostrar(["4", str(ana.id), "s", "0"], actor=self.oper)
         self.assertIn("No tiene permiso", salida)
         self.assertIs(self.repo.buscar_por_nombre("ana").activo, True)
 
     def test_el_usuario_desactivado_ya_no_puede_entrar_por_el_login(self):
         ana = self.crear_ana()
-        self.mostrar(["4", str(ana.id), "s", "5"])
+        self.mostrar(["4", str(ana.id), "s", "0"])
         usuario, salida = self.ejecutar(MenuLogin(self.auth).mostrar, ["1", "ana", "0"], ["ana-clave-3"])
         self.assertIsNone(usuario)
         self.assertIn("Usuario o clave incorrectos", salida)

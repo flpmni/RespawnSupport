@@ -23,10 +23,10 @@ class MenuUsuarios:
             print("2. Listar usuarios")
             print("3. Modificar usuario")
             print("4. Desactivar usuario")
-            print("5. Volver")
+            print("0. Volver")
             opcion = input("Seleccione una opción: ").strip()
 
-            if opcion == "5":
+            if opcion == "0":
                 return
             accion = acciones.get(opcion)
             if accion is None:
