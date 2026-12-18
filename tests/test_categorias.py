@@ -1,4 +1,9 @@
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from datos.base_datos import BaseDatos
 from datos.categoria_repo import CategoriaRepo
@@ -8,6 +13,7 @@ from datos.usuario_repo import UsuarioRepo
 from dominio.categoria import Categoria
 from dominio.flujo_estados import FlujoEstados
 from dominio.solicitud import Historial, Solicitud
+from presentacion.menu_categorias import MenuCategorias
 from servicios.auth import ServicioAuth
 from servicios.categorias import ServicioCategorias
 from servicios.permisos import Permisos
@@ -178,3 +184,118 @@ class TestServicioCategorias(_CasoConDatos):
         with self.assertRaises(ErrorValidacion):
             solicitudes.modificar(otra, self.operador)
         self.assertEqual(solicitudes.buscar_por_id(otro_sid).categoria_id, otra_id)
+
+
+class TestMenuCategorias(_CasoConDatos):
+    def setUp(self):
+        super().setUp()
+        self.servicio = ServicioCategorias(self.repo, Permisos())
+        self.menu = MenuCategorias(self.servicio)
+
+    def _ejecutar(self, *entradas, usuario=None):
+        salida = StringIO()
+        with patch("builtins.input", side_effect=entradas), redirect_stdout(salida):
+            self.menu.mostrar(usuario or self.admin)
+        return salida.getvalue()
+
+    def test_registrar_listar_y_volver(self):
+        salida = self._ejecutar("1", "  Sonido  ", " Parlantes ", "2", "0")
+        nueva = next(c for c in self.repo.listar() if c.nombre == "Sonido")
+        self.assertIn(f"registrada con id {nueva.id}", salida)
+        self.assertIn("Parlantes", salida)
+        self.assertEqual(nueva.descripcion, "Parlantes")
+
+    def test_opcion_invalida_nombre_vacio_y_duplicado_permiten_continuar(self):
+        cantidad = len(self.repo.listar())
+        salida = self._ejecutar("x", "1", " ", "", "1", "Red", "", "2", "0")
+        self.assertIn("Opción no válida", salida)
+        self.assertIn("obligatorio", salida)
+        self.assertIn("ya existe", salida)
+        self.assertIn("Periféricos", salida)
+        self.assertEqual(len(self.repo.listar()), cantidad)
+
+    def test_modificar_mantiene_nombre_y_permite_limpiar_descripcion(self):
+        cid = self.servicio.registrar("Sonido", "Parlantes", self.admin)
+        self._ejecutar("3", str(cid), "", "Micrófonos", "0")
+        guardada = next(c for c in self.repo.listar() if c.id == cid)
+        self.assertEqual((guardada.nombre, guardada.descripcion), ("Sonido", "Micrófonos"))
+        self._ejecutar("3", str(cid), "Audio", "-", "0")
+        guardada = next(c for c in self.repo.listar() if c.id == cid)
+        self.assertEqual((guardada.nombre, guardada.descripcion), ("Audio", ""))
+
+    def test_editar_sin_cambios_y_volver_no_escriben(self):
+        cid = self.repo.listar()[0].id
+        with patch.object(self.servicio, "modificar") as modificar:
+            salida = self._ejecutar("3", "0", "3", str(cid), "", "", "0")
+        modificar.assert_not_called()
+        self.assertIn("No se realizaron cambios", salida)
+
+    def test_id_invalido_o_ausente_regresa_al_menu(self):
+        salida = self._ejecutar("3", "abc", "4", "-1", "3", "999", "2", "0")
+        self.assertEqual(salida.count("entero mayor que cero"), 2)
+        self.assertIn("activa con id 999", salida)
+        self.assertIn("Cuentas", salida)
+
+    def test_desactivar_exige_confirmacion_y_excluye_la_inactiva(self):
+        cid = self.servicio.registrar("Sonido", "", self.admin)
+        self.assertIn("cancelada", self._ejecutar("4", str(cid), "n", "0"))
+        self.assertIn("Sonido", self._ejecutar("2", "0"))
+        salida = self._ejecutar("4", str(cid), "SÍ", "0")
+        self.assertIn("desactivada", salida)
+        self.assertNotIn("Sonido", self._ejecutar("2", "0"))
+        self.assertFalse(next(c for c in self.repo.listar() if c.id == cid).activa)
+
+    def test_sin_activas_no_pide_id_y_permite_registrar(self):
+        for cat in self.servicio.listar_activas():
+            self.servicio.desactivar(cat.id, self.admin)
+        salida = self._ejecutar("2", "3", "4", "1", "Otra", "", "0")
+        self.assertEqual(salida.count("No hay categorías activas"), 3)
+        self.assertEqual([c.nombre for c in self.servicio.listar_activas()], ["Otra"])
+
+    def test_operador_no_puede_escribir_aunque_se_invoque_el_menu(self):
+        antes = len(self.repo.listar())
+        salida = self._ejecutar("1", "Otra", "", "0", usuario=self.operador)
+        self.assertIn("permiso", salida)
+        self.assertEqual(len(self.repo.listar()), antes)
+
+    def test_reiniciar_respeta_cambios_en_datos_iniciales(self):
+        red = next(c for c in self.repo.listar() if c.nombre == "Red")
+        self._ejecutar("3", str(red.id), "Conectividad", "", "0")
+        solicitudes = SolicitudRepo(self.bd)
+        original = next(s for s in solicitudes.listar() if s.categoria_id == red.id)
+        original.descripcion = "Conexión intermitente"
+        solicitudes.modificar(original)
+        inicializar(self.bd, ServicioAuth(UsuarioRepo(self.bd)))
+        nombres = {c.id: c.nombre for c in self.repo.listar()}
+        self.assertEqual(nombres[red.id], "Conectividad")
+        self.assertNotIn("Red", nombres.values())
+        self.assertEqual(len(solicitudes.listar()), 5)
+        self.assertEqual(solicitudes.buscar_por_id(original.id).descripcion, original.descripcion)
+
+
+class TestArranqueCategorias(unittest.TestCase):
+    def test_menu_principal_separa_los_perfiles_y_persiste(self):       
+        import main
+
+        with TemporaryDirectory() as carpeta:
+            ruta = str(Path(carpeta) / "prueba.db")
+            with patch.object(main, "RUTA_BD", ruta):
+                salida = self._sesion(main, "admin", "admin123", ["2", "1", "Audio", "USB", "0"])
+                self.assertIn("Gestionar categorías", salida)
+                self.assertIn("registrada con id", salida)
+                salida = self._sesion(main, "operador", "operador123", [])
+                self.assertIn("Solicitudes", salida)
+                self.assertNotIn("Gestionar categorías", salida)
+                self.assertNotIn("Gestionar usuarios", salida)
+                salida = self._sesion(main, "admin", "admin123", ["2", "2", "0"])
+                self.assertIn("Audio", salida)
+                self.assertIn("USB", salida)
+                self.assertIn("Hasta pronto.", salida)
+
+    def _sesion(self, programa, nombre, clave, opciones):
+        entradas = ["1", nombre, *opciones, "0", "0"]
+        salida = StringIO()
+        with patch("builtins.input", side_effect=entradas), \
+                patch("getpass.getpass", return_value=clave), redirect_stdout(salida):
+            programa.main()
+        return salida.getvalue()
