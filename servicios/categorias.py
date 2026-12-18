@@ -1,6 +1,8 @@
-from RespawnSupport.dominio.categoria import Categoria
-from RespawnSupport.utils.excepciones import ErrorPermiso, ErrorValidacion
+from dominio.categoria import Categoria
+from utils.excepciones import ErrorNoEncontrado, ErrorPermiso, ErrorValidacion
+from utils.validadores import entero_positivo, texto_obligatorio
 
+ACCION = "gestionar_categorias"
 
 class ServicioCategorias:
 
@@ -41,3 +43,27 @@ class ServicioCategorias:
         self._exigir_permiso(usuario)
         actual = self._obtener_por_id(id)
         self._categoria_repo.desactivar(actual.id)
+
+    def _exigir_permiso(self, usuario):
+        if not self._permisos.puede(usuario, ACCION):
+            raise ErrorPermiso("No tienes permiso para gestionar categorías.")
+
+    def _obtener_por_id(self, id):
+        id = entero_positivo(id)
+        for categoria in self._categoria_repo.listar():
+            if categoria.id == id:
+                return categoria
+        raise ErrorNoEncontrado(f"No existe una categoría con id {id}.")
+
+    def _validar_nombre(self, nombre, id_actual=None):
+        nombre = texto_obligatorio(nombre)
+        for otra in self._categoria_repo.listar():
+            if otra.id != id_actual and otra.nombre == nombre:
+                raise ErrorValidacion("El nombre de la categoría ya existe.")
+        return nombre
+
+    @staticmethod
+    def _validar_descripcion(descripcion):
+        if not isinstance(descripcion, str):
+            raise ErrorValidacion("La descripción debe ser un texto.")
+        return descripcion.strip()
