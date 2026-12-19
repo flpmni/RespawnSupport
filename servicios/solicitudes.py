@@ -70,6 +70,13 @@ class ServicioSolicitudes:
     def listar(self):
         return self._solicitud_repo.listar()
 
+    def listar_por_prioridad(self, prioridad, usuario):
+        self._verificar_permiso(usuario, "gestionar_solicitudes")
+        if not usuario.activo:
+            raise ErrorPermiso("El usuario está inactivo.")
+        prioridad = self._validar_prioridad(prioridad)
+        return self._solicitud_repo.listar_por_prioridad(prioridad)
+
     def buscar_por_id(self, id):
         solicitud = self._solicitud_repo.buscar_por_id(id)
         if solicitud is None:
