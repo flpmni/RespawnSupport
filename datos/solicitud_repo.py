@@ -61,6 +61,17 @@ class SolicitudRepo:
             filas = cursor.fetchall()
         return [self._a_solicitud(fila) for fila in filas]
 
+    def listar_por_prioridad(self, prioridad):
+        with self._bd.transaccion() as cursor:
+            cursor.execute(
+                "SELECT id, solicitante, descripcion, categoria_id, fecha, "
+                "prioridad, estado, responsable_id, cancelada "
+                "FROM solicitudes WHERE prioridad = ? ORDER BY id",
+                (prioridad,),
+            )
+            filas = cursor.fetchall()
+        return [self._a_solicitud(fila) for fila in filas]
+
     def modificar(self, solicitud):
         with self._bd.transaccion() as cursor:
             cursor.execute(
