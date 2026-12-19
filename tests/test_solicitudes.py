@@ -191,7 +191,40 @@ class TestSolicitudes(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.servicio.registrar(self._datos(), fantasma)
         self.assertEqual(len(self.servicio.listar()), cantidad_antes)
+        
+    # Comienzo de pruebas del desafio personal
+        
+    def test_listar_por_estado_devuelve_solo_solicitudes_del_estado(self):
+        id_pendiente = self._registrar()
+        id_en_proceso = self._registrar()
 
+        self.servicio.asignar_responsable(id_en_proceso, self.operador)
+        self.servicio.cambiar_estado(id_en_proceso, "En proceso", self.operador)
+
+        solicitudes = self.servicio.listar_por_estado("En proceso")
+
+        ids_obtenidos = [solicitud.id for solicitud in solicitudes]
+
+        self.assertIn(id_en_proceso, ids_obtenidos)
+        self.assertNotIn(id_pendiente, ids_obtenidos)
+        self.assertTrue(
+            all(solicitud.estado == "En proceso" for solicitud in solicitudes)
+        )
+
+    def test_listar_por_estado_sin_resultados_devuelve_lista_vacia(self):
+        with self.bd.transaccion() as cursor:
+            cursor.execute("DELETE FROM historial")
+            cursor.execute("DELETE FROM solicitudes")
+
+        solicitudes = self.servicio.listar_por_estado("Pendiente")
+
+        self.assertEqual(solicitudes, [])
+
+    def test_listar_por_estado_invalido_lanza_error(self):
+        with self.assertRaises(ErrorValidacion):
+            self.servicio.listar_por_estado("En espera")
+            
+    # Fin de pruebas del desafio personal
 
 class TestPersistencia(unittest.TestCase):
 

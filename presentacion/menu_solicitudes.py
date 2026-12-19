@@ -16,10 +16,11 @@ class MenuSolicitudes:
             print("1. Registrar solicitud")
             print("2. Listar solicitudes")
             print("3. Buscar solicitud por id")
-            print("4. Modificar solicitud")
-            print("5. Tomar solicitud como responsable")
-            print("6. Cambiar estado")
-            print("7. Cancelar solicitud")
+            print("4. Listar solicitudes por estado")
+            print("5. Modificar solicitud")
+            print("6. Tomar solicitud como responsable")
+            print("7. Cambiar estado")
+            print("8. Cancelar solicitud")
             print("0. Volver")
             opcion = input("Elige una opción: ").strip()
             try:
@@ -30,12 +31,14 @@ class MenuSolicitudes:
                 elif opcion == "3":
                     self._buscar()
                 elif opcion == "4":
-                    self._modificar(usuario)
+                    self._listar_por_estado()
                 elif opcion == "5":
-                    self._tomar_responsable(usuario)
+                    self._modificar(usuario)
                 elif opcion == "6":
-                    self._cambiar_estado(usuario)
+                    self._tomar_responsable(usuario)
                 elif opcion == "7":
+                    self._cambiar_estado(usuario)
+                elif opcion == "8":
                     self._cancelar(usuario)
                 elif opcion == "0":
                     return
@@ -98,6 +101,16 @@ class MenuSolicitudes:
         solicitudes = self._servicio_solicitudes.listar()
         if not solicitudes:
             print("No hay solicitudes registradas.")
+            return
+        nombres = self._nombres_categorias()
+        for solicitud in solicitudes:
+            print(self._formatear(solicitud, nombres))
+            
+    def _listar_por_estado(self):
+        estado = self._elegir("Estado", ESTADOS, ESTADOS)
+        solicitudes = self._servicio_solicitudes.listar_por_estado(estado)
+        if not solicitudes:
+            print(f"No hay solicitudes con estado {estado}.")
             return
         nombres = self._nombres_categorias()
         for solicitud in solicitudes:

@@ -3,6 +3,7 @@ from datetime import datetime
 from dominio.solicitud import Solicitud, Historial, PRIORIDADES
 from utils.excepciones import ErrorValidacion, ErrorPermiso, ErrorNoEncontrado
 from utils.validadores import texto_obligatorio, entero_positivo
+from dominio.flujo_estados import ESTADOS
 
 
 class ServicioSolicitudes:
@@ -69,6 +70,11 @@ class ServicioSolicitudes:
 
     def listar(self):
         return self._solicitud_repo.listar()
+    
+    def listar_por_estado(self, estado):
+        if estado not in ESTADOS:
+            raise ErrorValidacion("El estado no es válido.")
+        return self._solicitud_repo.listar_por_estado(estado)
 
     def buscar_por_id(self, id):
         solicitud = self._solicitud_repo.buscar_por_id(id)
