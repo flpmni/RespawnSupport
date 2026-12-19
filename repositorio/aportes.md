@@ -13,7 +13,7 @@ Salida de `git shortlog -sn --all` al cierre del proyecto:
      5  Hakuuu14
 ```
 
-Los autores `hakuuu14` y `Hakuuu14` corresponden a Cristian (17 commits en total). Aparecen separados porque configuró su nombre en git con mayúscula y minúscula en distintos momentos.
+Los autores `hakuuu14` y `Hakuuu14` corresponden a Cristian Sanchez (17 commits en total). Aparecen separados porque configuró su nombre en git con mayúscula y minúscula en distintos momentos. El autor `Iris Scarlett` corresponde a Daniela Molina.
 
 ## Felipe
 
@@ -32,7 +32,7 @@ Rama: `felipe`
 
 Pull Requests: [#1](https://github.com/flpmni/RespawnSupport/pull/1), [#5](https://github.com/flpmni/RespawnSupport/pull/5), [#11](https://github.com/flpmni/RespawnSupport/pull/11), [#16](https://github.com/flpmni/RespawnSupport/pull/16), [#17](https://github.com/flpmni/RespawnSupport/pull/17). Además revisó e integró a `main` los Pull Requests de Cristian e Iris.
 
-## Cristian
+## Cristian Sanchez
 
 Rama: `cristian`
 
@@ -48,7 +48,7 @@ Rama: `cristian`
 
 Pull Requests: [#2](https://github.com/flpmni/RespawnSupport/pull/2), [#6](https://github.com/flpmni/RespawnSupport/pull/6), [#7](https://github.com/flpmni/RespawnSupport/pull/7), [#8](https://github.com/flpmni/RespawnSupport/pull/8), [#9](https://github.com/flpmni/RespawnSupport/pull/9), [#10](https://github.com/flpmni/RespawnSupport/pull/10), [#12](https://github.com/flpmni/RespawnSupport/pull/12). El [#7](https://github.com/flpmni/RespawnSupport/pull/7) revierte el [#6](https://github.com/flpmni/RespawnSupport/pull/6). El [#15](https://github.com/flpmni/RespawnSupport/pull/15) se cerró sin fusionar como evidencia de uso crítico de IA.
 
-## Iris
+## Iris (Daniela Molina)
 
 Rama: `iris`
 
@@ -74,4 +74,4 @@ Pull Requests: [#3](https://github.com/flpmni/RespawnSupport/pull/3), [#4](https
 
 ## Cambios de equipo
 
-Iris se incorporó el 13 de diciembre de 2026, antes de comenzar la programación, en reemplazo de Javiera. Asumió las responsabilidades que estaban planificadas para ella (categorías, validadores y datos de prueba), por lo que todo el código de esa parte es de Iris.
+Iris (Daniela Molina) se incorporó el 13 de diciembre de 2026, antes de comenzar la programación, en reemplazo de Javiera. Asumió las responsabilidades que estaban planificadas para ella (categorías, validadores y datos de prueba), por lo que todo el código de esa parte es de Iris.
