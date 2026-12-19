@@ -4,6 +4,10 @@ from utils.excepciones import ErrorValidacion, ErrorPermiso, ErrorNoEncontrado
 from utils.validadores import entero_positivo
 
 
+class _IntentosAgotados(ErrorValidacion):
+    """Se agotaron los intentos del selector. El control vuelve al menú anterior."""
+
+
 class MenuSolicitudes:
 
     def __init__(self, servicio_solicitudes, servicio_categorias):
@@ -20,6 +24,7 @@ class MenuSolicitudes:
             print("5. Tomar solicitud como responsable")
             print("6. Cambiar estado")
             print("7. Cancelar solicitud")
+            print("8. Consultar solicitudes por prioridad")
             print("0. Volver")
             opcion = input("Elige una opción: ").strip()
             try:
@@ -37,10 +42,15 @@ class MenuSolicitudes:
                     self._cambiar_estado(usuario)
                 elif opcion == "7":
                     self._cancelar(usuario)
+                elif opcion == "8":
+                    self._listar_por_prioridad(usuario)
                 elif opcion == "0":
                     return
                 else:
                     print("Opción no válida.")
+            except _IntentosAgotados as error:
+                print(f"Error: {error}")
+                return
             except (ErrorValidacion, ErrorPermiso, ErrorNoEncontrado) as error:
                 print(f"Error: {error}")
 
@@ -48,17 +58,23 @@ class MenuSolicitudes:
         if not opciones:
             raise ErrorValidacion(f"No hay opciones disponibles para: {titulo}.")
         print(f"\n{titulo}:")
+        por_numero = {}
         for numero, texto in enumerate(textos, start=1):
             print(f"{numero}. {texto}")
-        if permitir_mantener:
-            print("0. Mantener el valor actual")
-        respuesta = input("Elige una opción: ").strip()
-        if permitir_mantener and respuesta == "0":
-            return None
-        indice = entero_positivo(respuesta) - 1
-        if indice >= len(opciones):
-            raise ErrorValidacion("Opción no válida.")
-        return opciones[indice]
+            por_numero[str(numero)] = opciones[numero - 1]
+        print("0. Mantener el valor actual" if permitir_mantener else "0. Volver")
+
+        for intento in range(1, 4):
+            respuesta = input("Elige una opción: ").strip()
+            if respuesta == "0":
+                return None
+            if respuesta in por_numero:
+                return por_numero[respuesta]
+            if intento < 3:
+                print(f"Error: opción inválida. Ingresa un número del 0 al {len(opciones)}.")
+        raise _IntentosAgotados(
+            "Opción inválida. Se agotaron los 3 intentos. Volviendo al menú principal."
+        )
 
     def _pedir_id(self):
         return entero_positivo(input("Id de la solicitud: ").strip())
@@ -84,7 +100,11 @@ class MenuSolicitudes:
         descripcion = input("Descripción del problema: ")
         categorias = self._servicio_categorias.listar_activas()
         categoria = self._elegir("Categoría", categorias, [c.nombre for c in categorias])
+        if categoria is None:
+            return
         prioridad = self._elegir("Prioridad", PRIORIDADES, PRIORIDADES)
+        if prioridad is None:
+            return
         datos = {
             "solicitante": solicitante,
             "descripcion": descripcion,
@@ -96,8 +116,20 @@ class MenuSolicitudes:
 
     def _listar(self):
         solicitudes = self._servicio_solicitudes.listar()
+        self._mostrar_solicitudes(solicitudes, "No hay solicitudes registradas.")
+
+    def _listar_por_prioridad(self, usuario):
+        prioridad = self._elegir("Filtrar por prioridad", PRIORIDADES, PRIORIDADES)
+        if prioridad is None:
+            return
+        solicitudes = self._servicio_solicitudes.listar_por_prioridad(prioridad, usuario)
+        if solicitudes:
+            print(f"\nSolicitudes con prioridad {prioridad}: {len(solicitudes)}")
+        self._mostrar_solicitudes(solicitudes, f"No hay solicitudes con prioridad {prioridad}.")
+
+    def _mostrar_solicitudes(self, solicitudes, mensaje_vacio):
         if not solicitudes:
-            print("No hay solicitudes registradas.")
+            print(mensaje_vacio)
             return
         nombres = self._nombres_categorias()
         for solicitud in solicitudes:
@@ -143,6 +175,8 @@ class MenuSolicitudes:
         print(f"Estado actual: {solicitud.estado}")
         estados = [estado for estado in ESTADOS if estado != solicitud.estado]
         nuevo = self._elegir("Nuevo estado", estados, estados)
+        if nuevo is None:
+            return
         self._servicio_solicitudes.cambiar_estado(id, nuevo, usuario)
         print(f"La solicitud #{id} pasó a {nuevo}.")
 
