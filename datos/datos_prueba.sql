@@ -1,27 +1,30 @@
-INSERT INTO categorias (nombre, descripcion, activa)
-SELECT "Red", "Wi-Fi sin señal", 1 
-WHERE NOT EXISTS (SELECT 1 FROM categorias WHERE nombre = "Red");
+CREATE TEMP TABLE carga_demo AS
+SELECT 1 AS cargar
+WHERE NOT EXISTS (SELECT 1 FROM categorias)
+  AND NOT EXISTS (SELECT 1 FROM solicitudes);
 
-INSERT INTO solicitudes (solicitante, descripcion, categoria_id, fecha, prioridad, estado, responsable_id, cancelada)
-SELECT "Test 1", "Conexión fallida",
-    (SELECT id FROM categorias WHERE nombre = "Red"),
-    '2026-12-14 22:22:22', 'Media', 'Pendiente', NULL, 0
-WHERE NOT EXISTS (SELECT 1 FROM solicitudes WHERE solicitante = "Test 1" AND descripcion = "Conexión fallida");
+INSERT INTO categorias (nombre, descripcion, activa)
+SELECT 'Red', 'Wi-Fi sin señal', 1
+FROM carga_demo
+WHERE NOT EXISTS (SELECT 1 FROM categorias WHERE nombre = 'Red');
 
 INSERT INTO categorias (nombre, descripcion, activa)
 SELECT 'PC gamer', 'Hardware y rendimiento de computadores', 1
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM categorias WHERE nombre = 'PC gamer'
 );
 
 INSERT INTO categorias (nombre, descripcion, activa)
 SELECT 'Periféricos', 'Teclados, mouse y otros accesorios', 1
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM categorias WHERE nombre = 'Periféricos'
 );
 
 INSERT INTO categorias (nombre, descripcion, activa)
 SELECT 'Cuentas', 'Acceso y recuperación de cuentas', 1
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM categorias WHERE nombre = 'Cuentas'
 );
@@ -33,6 +36,7 @@ INSERT INTO solicitudes (
 SELECT 'Test 1', 'Conexión fallida',
        (SELECT id FROM categorias WHERE nombre = 'Red'),
        '2026-12-14 22:22:22', 'Media', 'Pendiente', NULL, 0
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM solicitudes
     WHERE solicitante = 'Test 1' AND descripcion = 'Conexión fallida'
@@ -46,6 +50,7 @@ SELECT 'Test 2', 'Teclado sin respuesta',
        (SELECT id FROM categorias WHERE nombre = 'Periféricos'),
        '2026-12-14 22:25:00', 'Alta', 'En proceso',
        (SELECT id FROM usuarios WHERE nombre_usuario = 'operador'), 0
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM solicitudes
     WHERE solicitante = 'Test 2' AND descripcion = 'Teclado sin respuesta'
@@ -59,6 +64,7 @@ SELECT 'Test 3', 'Cuenta bloqueada',
        (SELECT id FROM categorias WHERE nombre = 'Cuentas'),
        '2026-12-14 22:30:00', 'Crítica', 'Resuelta',
        (SELECT id FROM usuarios WHERE nombre_usuario = 'operador'), 0
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM solicitudes
     WHERE solicitante = 'Test 3' AND descripcion = 'Cuenta bloqueada'
@@ -72,6 +78,7 @@ SELECT 'Test 4', 'Equipo sin imagen',
        (SELECT id FROM categorias WHERE nombre = 'PC gamer'),
        '2026-12-14 22:40:00', 'Alta', 'Cerrada',
        (SELECT id FROM usuarios WHERE nombre_usuario = 'operador'), 0
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM solicitudes
     WHERE solicitante = 'Test 4' AND descripcion = 'Equipo sin imagen'
@@ -84,11 +91,11 @@ INSERT INTO solicitudes (
 SELECT 'Test 5', 'Aviso duplicado de conectividad',
        (SELECT id FROM categorias WHERE nombre = 'Red'),
        '2026-12-14 22:55:00', 'Baja', 'Pendiente', NULL, 1
+FROM carga_demo
 WHERE NOT EXISTS (
     SELECT 1 FROM solicitudes
     WHERE solicitante = 'Test 5' AND descripcion = 'Aviso duplicado de conectividad'
 );
-
 
 WITH eventos (solicitante, descripcion, actor, accion, fecha_hora) AS (
     VALUES
@@ -124,10 +131,13 @@ registros AS (
 INSERT INTO historial (solicitud_id, usuario_id, accion, fecha_hora)
 SELECT r.solicitud_id, r.usuario_id, r.accion, r.fecha_hora
 FROM registros AS r
-WHERE NOT EXISTS (
+WHERE EXISTS (SELECT 1 FROM carga_demo)
+  AND NOT EXISTS (
     SELECT 1 FROM historial AS h
     WHERE h.solicitud_id = r.solicitud_id
       AND h.accion = r.accion
       AND h.fecha_hora = r.fecha_hora
 )
 ORDER BY r.fecha_hora;
+
+DROP TABLE temp.carga_demo;
