@@ -19,40 +19,40 @@ Proyecto integrador de Analista Programador, INACAP Valparaíso.
 
 ## Instalación
 
-1. Clonar el repositorio:
+Clonar el repositorio:
 
-```
+```bash
 git clone https://github.com/flpmni/RespawnSupport.git
 cd RespawnSupport
 ```
 
-2. Crear y activar un entorno virtual:
+Crear el entorno virtual:
 
-```
+```bash
 python -m venv venv
 ```
 
-En Windows (PowerShell):
+Activarlo en Windows (PowerShell):
 
-```
+```powershell
 venv\Scripts\Activate.ps1
 ```
 
-En Linux o macOS:
+Activarlo en Linux o macOS:
 
-```
+```bash
 source venv/bin/activate
 ```
 
-3. Instalar las dependencias:
+Instalar las dependencias:
 
-```
+```bash
 pip install -r requirements.txt
 ```
 
 ## Ejecución
 
-```
+```bash
 python main.py
 ```
 
@@ -62,7 +62,7 @@ Para volver a los datos iniciales, borrar `respawn.db` y ejecutar de nuevo.
 
 ## Usuarios de prueba
 
-| Usuario  | Contraseña | Perfil        |
+| Usuario  | Contraseña  | Perfil        |
 | -------- | ----------- | ------------- |
 | admin    | admin123    | Administrador |
 | operador | operador123 | Operador      |
@@ -71,17 +71,17 @@ Son cuentas ficticias, solo para pruebas.
 
 ## Permisos por perfil
 
-| Acción                                    | Administrador | Operador |
+| Acción                                     | Administrador | Operador |
 | ------------------------------------------ | ------------- | -------- |
-| Gestionar usuarios                         | Sí           | No       |
-| Gestionar categorías                      | Sí           | No       |
-| Registrar, consultar y atender solicitudes | Sí           | Sí      |
-| Cancelar solicitudes                       | Sí           | No       |
-| Ver reportes                               | Sí           | Sí      |
+| Gestionar usuarios                         | Sí            | No       |
+| Gestionar categorías                       | Sí            | No       |
+| Registrar, consultar y atender solicitudes | Sí            | Sí       |
+| Cancelar solicitudes                       | Sí            | No       |
+| Ver reportes                               | Sí            | Sí       |
 
 ## Pruebas
 
-```
+```bash
 python -m unittest discover tests
 ```
 
@@ -89,7 +89,7 @@ Las pruebas usan una base de datos en memoria o un archivo temporal, por lo que 
 
 ## Estructura del proyecto
 
-```
+```text
 RespawnSupport/
 ├── main.py
 ├── requirements.txt
