@@ -1,77 +1,103 @@
-# ACERCA DE RESPANWSUPPORT
+# Respawn Support
 
-Sistema de gestión de solicitudes de soporte técnico desarrollado en Python con persistencia en PostgreSQL. Permite administrar usuarios (Administrador y Operador), categorías, solicitudes, flujo de estados (`Pendiente`, `En proceso`, `Resuelta`, `Cerrada`) y reportes de gestión.
+Sistema de consola para gestionar solicitudes de soporte técnico de Respawn Support, una empresa ficticia que atiende un centro de esports. Permite administrar usuarios, categorías y solicitudes, controlar el flujo de estados, guardar el historial de cada cambio y ver reportes.
 
-## Requisitos previos
-
-* Python 3.10 o superior
-* PostgreSQL instalado y en ejecución
-
-## Instalación y configuración
-
-1. **Ubícate en la carpeta del proyecto:**
-
-   ```bash
-   cd RespawnSupport
-   ```
-
-2. **Crear y activar el entorno virtual:**
-
-   En Windows (PowerShell):
-
-   ```powershell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-
-   En Linux / macOS:
-
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-3. **Instalar dependencias:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configurar conexión a PostgreSQL:**
-
-   Configura los parámetros de conexión a la base de datos en `datos/base_datos.py` (o variables de entorno, según lo que implementen) sin exponer credenciales reales en el código.
-
-5. **Inicializar base de datos y cargar datos de prueba:**
-
-   Con el entorno virtual activo y la base de datos creada en PostgreSQL, ejecuta `datos/inicializar.py` para aplicar `datos/esquema.sql` y cargar `datos/datos_prueba.sql` (incluyendo datos ficticios y usuarios de prueba para los perfiles Administrador y Operador)
-
-   ```bash
-   python -m datos.inicializar
-   ```
-
-   *(Si prefieren ejecutar los scripts SQL directamente con `psql`, los archivos están en `datos/esquema.sql` y `datos/datos_prueba.sql`)*
-
-## Ejecución
-
-Con el entorno virtual activo y la base de datos inicializada, ejecuta el programa desde `main.py`:
-
-```bash
-python main.py
-```
-
-## Usuarios de prueba (ficticios)
-
-> Completa aquí las credenciales ficticias definidas en `datos/datos_prueba.sql`:
-
-* **Administrador:** usuario de prueba / contraseña de prueba
-* **Operador:** usuario de prueba / contraseña de prueba
-
-## Pruebas
-
-Ejecuta las pruebas del sistema según la estructura que implementen (por ejemplo, `pytest`).
+Proyecto integrador de Analista Programador, INACAP Valparaíso.
 
 ## Integrantes
 
-* Felipe
-* Cristian
-* Javiera
+- Felipe: solicitudes, historial, reportes, menú principal e integración (`main.py`).
+- Cristian: autenticación, usuarios, permisos, base de datos y flujo de estados.
+- Iris: categorías, validadores y datos de prueba.
+
+## Tecnologías
+
+- Python 3.10 o superior
+- SQLite (incluido en Python)
+- bcrypt (hash de contraseñas)
+- unittest (pruebas)
+
+## Instalación
+
+1. Clonar el repositorio:
+
+```
+git clone https://github.com/flpmni/RespawnSupport.git
+cd RespawnSupport
+```
+
+2. Crear y activar un entorno virtual:
+
+```
+python -m venv venv
+```
+
+En Windows (PowerShell):
+
+```
+venv\Scripts\Activate.ps1
+```
+
+En Linux o macOS:
+
+```
+source venv/bin/activate
+```
+
+3. Instalar las dependencias:
+
+```
+pip install -r requirements.txt
+```
+
+## Ejecución
+
+```
+python main.py
+```
+
+La primera vez se crea el archivo `respawn.db` con las tablas, los usuarios de prueba, 4 categorías y 5 solicitudes de ejemplo. Las siguientes ejecuciones usan los datos guardados.
+
+Para volver a los datos iniciales, borrar `respawn.db` y ejecutar de nuevo.
+
+## Usuarios de prueba
+
+| Usuario  | Contraseña | Perfil        |
+| -------- | ----------- | ------------- |
+| admin    | admin123    | Administrador |
+| operador | operador123 | Operador      |
+
+Son cuentas ficticias, solo para pruebas.
+
+## Permisos por perfil
+
+| Acción                                    | Administrador | Operador |
+| ------------------------------------------ | ------------- | -------- |
+| Gestionar usuarios                         | Sí           | No       |
+| Gestionar categorías                      | Sí           | No       |
+| Registrar, consultar y atender solicitudes | Sí           | Sí      |
+| Cancelar solicitudes                       | Sí           | No       |
+| Ver reportes                               | Sí           | Sí      |
+
+## Pruebas
+
+```
+python -m unittest discover tests
+```
+
+Las pruebas usan una base de datos en memoria o un archivo temporal, por lo que no modifican `respawn.db`.
+
+## Estructura del proyecto
+
+```
+RespawnSupport/
+├── main.py
+├── requirements.txt
+├── dominio/        Entidades y flujo de estados
+├── datos/          Conexión SQLite, repositorios, esquema e inicialización
+├── servicios/      Reglas de negocio, autenticación y permisos
+├── presentacion/   Menús de consola
+├── utils/          Excepciones y validadores
+├── tests/          Pruebas automatizadas
+└── repositorio/    Evidencia de participación
+```
