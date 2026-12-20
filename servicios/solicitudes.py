@@ -70,6 +70,11 @@ class ServicioSolicitudes:
     def listar(self):
         return self._solicitud_repo.listar()
 
+    def listar_por_categoria(self, categoria_id, usuario):
+        self._verificar_permiso(usuario, "gestionar_solicitudes")
+        categoria_id = self._validar_categoria(categoria_id)
+        return self._solicitud_repo.listar_por_categoria(categoria_id)
+
     def buscar_por_id(self, id):
         solicitud = self._solicitud_repo.buscar_por_id(id)
         if solicitud is None:

@@ -20,6 +20,7 @@ class MenuSolicitudes:
             print("5. Tomar solicitud como responsable")
             print("6. Cambiar estado")
             print("7. Cancelar solicitud")
+            print("8. Consultar solicitudes por categoría")
             print("0. Volver")
             opcion = input("Elige una opción: ").strip()
             try:
@@ -37,6 +38,8 @@ class MenuSolicitudes:
                     self._cambiar_estado(usuario)
                 elif opcion == "7":
                     self._cancelar(usuario)
+                elif opcion == "8":
+                    self._listar_por_categoria(usuario)   
                 elif opcion == "0":
                     return
                 else:
@@ -93,6 +96,18 @@ class MenuSolicitudes:
         }
         nuevo_id = self._servicio_solicitudes.registrar(datos, usuario)
         print(f"Solicitud #{nuevo_id} registrada.")
+
+    def _listar_por_categoria(self, usuario):
+        categorias = self._servicio_categorias.listar_activas()
+        categoria = self._elegir("Categoría a consultar", categorias, [c.nombre for c in categorias])
+        solicitudes = self._servicio_solicitudes.listar_por_categoria(categoria.id, usuario)
+        if not solicitudes:
+            print(f"No hay solicitudes registradas en la categoría '{categoria.nombre}'.")
+            return
+        print(f"\nSolicitudes de la categoría '{categoria.nombre}' ({len(solicitudes)}):")
+        nombres = self._nombres_categorias()
+        for solicitud in solicitudes:
+            print(self._formatear(solicitud, nombres))
 
     def _listar(self):
         solicitudes = self._servicio_solicitudes.listar()
