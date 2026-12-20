@@ -1,5 +1,5 @@
-# Documentación local
-docs/
+# Base de datos local
+respawn.db
 
 # Python
 __pycache__/

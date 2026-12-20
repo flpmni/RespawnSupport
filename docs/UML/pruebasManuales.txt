@@ -1,0 +1,33 @@
+Prueba 1: administrador
+
+python main.py
+
+1 Iniciar sesion, usuario admin, contrasena admin123
+Revisar que el menu muestre 1 Gestionar usuarios, 2 Gestionar categorias, 3 Solicitudes, 4 Reportes
+4 Reportes, 1 Solicitudes pendientes
+2 Resumen por estado, 0 Volver
+3 Solicitudes, 2 Listar solicitudes (se ven las 5, una con [CANCELADA])
+1 Registrar solicitud, escribir solicitante y descripcion, elegir categoria y prioridad, queda la #6
+6 Cambiar estado, id 6, elegir En proceso, error porque no tiene responsable
+5 Tomar solicitud como responsable, id 6
+6 Cambiar estado, id 6, En proceso
+6 Cambiar estado, id 6, Resuelta
+6 Cambiar estado, id 6, Cerrada
+6 Cambiar estado, id 6, cualquier estado, error porque esta Cerrada
+3 Buscar solicitud por id, 6, el historial muestra 5 acciones
+7 Cancelar solicitud, id 1, s, queda cancelada
+7 Cancelar solicitud, id 99, No existe
+3 Buscar solicitud por id, abc, error del validador
+0 Volver, 0 Cerrar sesion
+
+Prueba 2: operador
+
+1 Iniciar sesion, usuario operador, contrasena operador123
+Revisar que el menu muestre solo 1 Solicitudes y 2 Reportes
+1 Solicitudes, 7 Cancelar solicitud, un id, s, ErrorPermiso
+0 Volver, 0 Cerrar sesion, 0 Salir
+
+Prueba 3: persistencia
+
+python main.py de nuevo, entrar como admin
+3 Solicitudes, 2 Listar, la #6 sigue Cerrada, la #1 sigue cancelada y los datos de prueba no se duplicaron
